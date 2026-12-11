@@ -47,7 +47,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
     .student-card-img { max-width: 280px; width: 100%; border-radius: 12px; border: 2px solid var(--accent); margin-top: 8px; }
-    .err { color: var(--danger); font-size: 14px; min-height: 20px; }
+    .err { color: var(--danger); font-size: 14px; min-height: 20px; word-break: break-word; }
     .ok { color: #4ade80; font-size: 14px; min-height: 20px; }
   </style>
 </head>
@@ -154,9 +154,13 @@
     }
 
     async function fetchAllData() {
-      const res = await fetch(`${DB}.json?t=${Date.now()}`, { cache: "no-store" });
+      const res = await fetch(`${DB}.json`, {
+        method: "GET",
+        headers: { "Accept": "application/json" }
+      });
       if (!res.ok) {
-        throw new Error(`Firebase HTTP ${res.status}`);
+        const txt = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status} - ${txt.slice(0, 80)}`);
       }
       const raw = await res.json();
       dbData = {
@@ -178,6 +182,7 @@
       const err = document.getElementById("loginErr");
 
       if (!u || !p) {
+        err.style.color = "#f87171";
         err.textContent = "تکایە یوزەرنەیم و پاسۆرد بنووسە.";
         return;
       }
@@ -207,6 +212,7 @@
       }
 
       if (found.role !== selectedRole) {
+        err.style.color = "#fbbf24";
         err.textContent = `ئەم هەژمارە وەک "${found.role === "student" ? "قوتابی" : "مامۆستا"}" تۆمار کراوە، تکایە دوگمەی دروست هەڵبژێرە.`;
         return;
       }
@@ -392,7 +398,6 @@
       }
     }
 
-    fetchAllData().catch(() => {});
     setInterval(() => {
       if (currentUser) fetchAllData().catch(() => {});
     }, 5000);
