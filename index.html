@@ -62,7 +62,7 @@
       <button type="button" id="btnTeacher" class="role-btn" onclick="pickRole('teacher')">مامۆستا</button>
     </div>
 
-    <input type="text" id="loginUser" placeholder="یوزەرنەیم (بۆ نموونە: st101)" />
+    <input type="text" id="loginUser" placeholder="یوزەرنەیم (بۆ نموونە: 011)" />
     <input type="password" id="loginPass" placeholder="پاسۆرد" />
     <button type="button" class="primary" onclick="login()">چوونەژوورەوە</button>
     <div id="loginErr" class="err"></div>
@@ -153,22 +153,54 @@
       document.getElementById("loginErr").textContent = "";
     }
 
-    async function fetchAllData() {
-      const res = await fetch(`${DB}.json`, {
-        method: "GET",
-        headers: { "Accept": "application/json" }
+    function xhrGetJson(url) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("GET", url, true);
+        xhr.timeout = 15000;
+        xhr.onload = () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              resolve(JSON.parse(xhr.responseText));
+            } catch (e) {
+              reject(new Error("JSON parse error"));
+            }
+          } else {
+            reject(new Error(`HTTP ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error("XHR Network Error"));
+        xhr.ontimeout = () => reject(new Error("XHR Timeout"));
+        xhr.send();
       });
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`HTTP ${res.status} - ${txt.slice(0, 80)}`);
+    }
+
+    async function readPath(path) {
+      const url = `${DB}/${path}.json?t=${Date.now()}`;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (_) {
+        return await xhrGetJson(url);
       }
-      const raw = await res.json();
+    }
+
+    async function fetchAllData() {
+      const [users, grades, absences, requests] = await Promise.all([
+        readPath("users").catch(() => ({})),
+        readPath("grades").catch(() => ({})),
+        readPath("absences").catch(() => ({})),
+        readPath("requests").catch(() => ({}))
+      ]);
+
       dbData = {
-        users: raw?.users || {},
-        grades: raw?.grades || {},
-        absences: raw?.absences || {},
-        requests: raw?.requests || {}
+        users: users || {},
+        grades: grades || {},
+        absences: absences || {},
+        requests: requests || {}
       };
+
       if (currentUser && dbData.users[currentUser.username]) {
         currentUser = dbData.users[currentUser.username];
         renderDashboard();
@@ -194,7 +226,7 @@
         await fetchAllData();
       } catch (e) {
         err.style.color = "#f87171";
-        err.textContent = `کێشە لە پەیوەندی بە داتابەیسەوە هەیە (${e.message}). Rules بپشکنە.`;
+        err.textContent = `کێشە لە پەیوەندی بە داتابەیسەوە هەیە (${e.message}).`;
         return;
       }
 
