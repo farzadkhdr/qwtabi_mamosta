@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سیستەمی دووەم - گەڕان و بینین</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #090d16;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 24px;
+    }
+    .box {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #111827;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid #1f2937;
+    }
+    h2 { margin-top: 0; color: #34d399; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #090d16;
+      color: #fff;
+      font-size: 15px;
+      box-sizing: border-box;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: #1f2937;
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border-right: 4px solid #34d399;
+    }
+    .badge {
+      display: inline-block;
+      background: #065f46;
+      color: #a7f3d0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>سیستەمی دووەم: پیشاندانی ڕاستەوخۆ و گەڕان</h2>
+    <input type="text" id="searchInput" placeholder="بگەڕێ بەپێی کۆد یان ناو..." oninput="renderList()" />
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const DB_URL = "https://paymanga-48648-default-rtdb.firebaseio.com/records";
+    let allItems = [];
+
+    async function fetchInitialData() {
+      const res = await fetch(`${DB_URL}.json`);
+      const data = await res.json();
+      allItems = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const container = document.getElementById("results");
+
+      const filtered = allItems.filter(item =>
+        (item.code && String(item.code).toLowerCase().includes(q)) ||
+        (item.title && String(item.title).toLowerCase().includes(q)) ||
+        (item.value && String(item.value).toLowerCase().includes(q))
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = "<p style='color:#9ca3af'>هیچ ئەنجامێک نەدۆزرایەوە.</p>";
+        return;
+      }
+
+      container.innerHTML = filtered.reverse().map(item => `
+        <div class="card">
+          <div>
+            <strong>${item.title}</strong>
+            <span class="badge">#${item.code}</span>
+          </div>
+          <p style="margin:6px 0 0; color:#d1d5db;">${item.value || "بێ زانیاری زیادە"}</p>
+        </div>
+      `).join("");
+    }
+
+    // گوێگرتن لە گۆڕانکارییە ڕاستەوخۆکانی Firebase
+    const eventSource = new EventSource(`${DB_URL}.json`);
+    eventSource.addEventListener("put", fetchInitialData);
+    eventSource.addEventListener("patch", fetchInitialData);
+
+    fetchInitialData();
+  </script>
+</body>
+</html>
