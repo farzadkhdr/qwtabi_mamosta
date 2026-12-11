@@ -13,6 +13,7 @@
       --accent: #34d399;
       --sky: #38bdf8;
       --warn: #fbbf24;
+      --danger: #f87171;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -46,8 +47,8 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
     .student-card-img { max-width: 280px; width: 100%; border-radius: 12px; border: 2px solid var(--accent); margin-top: 8px; }
-    .err { color: #f87171; font-size: 14px; }
-    .ok { color: #4ade80; font-size: 14px; }
+    .err { color: var(--danger); font-size: 14px; min-height: 20px; }
+    .ok { color: #4ade80; font-size: 14px; min-height: 20px; }
   </style>
 </head>
 <body>
@@ -61,9 +62,9 @@
       <button type="button" id="btnTeacher" class="role-btn" onclick="pickRole('teacher')">مامۆستا</button>
     </div>
 
-    <input type="text" id="loginUser" placeholder="یوزەرنەیم" />
+    <input type="text" id="loginUser" placeholder="یوزەرنەیم (بۆ نموونە: st101)" />
     <input type="password" id="loginPass" placeholder="پاسۆرد" />
-    <button class="primary" onclick="login()">چوونەژوورەوە</button>
+    <button type="button" class="primary" onclick="login()">چوونەژوورەوە</button>
     <div id="loginErr" class="err"></div>
   </div>
 
@@ -74,7 +75,7 @@
         <strong id="welcomeTitle" style="color:var(--accent); font-size:17px;"></strong>
         <div id="welcomeSub" style="color:var(--muted); font-size:13px;"></div>
       </div>
-      <button class="logout" onclick="logout()">چوونەدەرەوە</button>
+      <button type="button" class="logout" onclick="logout()">چوونەدەرەوە</button>
     </div>
 
     <!-- بەشی قوتابی -->
@@ -101,7 +102,7 @@
           <option value="گشت مامۆستاکان">گشت مامۆستاکان</option>
         </select>
         <textarea id="reqText" rows="3" placeholder="داواکارییەکەت لێرە بنووسە..."></textarea>
-        <button class="primary" onclick="sendRequest()">ناردنی داواکاری</button>
+        <button type="button" class="primary" onclick="sendRequest()">ناردنی داواکاری</button>
         <div id="reqMsg" class="ok"></div>
 
         <h4 style="margin-top:16px;">داواکارییەکانی پێشووم:</h4>
@@ -121,7 +122,7 @@
           <input type="text" id="tGradeSubject" placeholder="ناوی وانە" />
           <input type="number" id="tGradeScore" placeholder="نمرە (دەرجە)" step="0.5" />
         </div>
-        <button class="primary" onclick="sendGradeFromTeacher()">ناردنی نمرەی قوتابی</button>
+        <button type="button" class="primary" onclick="sendGradeFromTeacher()">ناردنی نمرەی قوتابی</button>
         <div id="tGradeMsg" class="ok"></div>
       </div>
 
@@ -133,7 +134,7 @@
           <input type="date" id="tAbsDate" />
           <input type="text" id="tAbsNote" placeholder="تێبینی" />
         </div>
-        <button class="sky" onclick="sendAbsenceFromTeacher()">ناردنی غیابات</button>
+        <button type="button" class="sky" onclick="sendAbsenceFromTeacher()">ناردنی غیابات</button>
         <div id="tAbsMsg" class="ok"></div>
       </div>
     </div>
@@ -149,10 +150,14 @@
       selectedRole = role;
       document.getElementById("btnStudent").classList.toggle("active", role === "student");
       document.getElementById("btnTeacher").classList.toggle("active", role === "teacher");
+      document.getElementById("loginErr").textContent = "";
     }
 
-    async function loadDB() {
-      const res = await fetch(`${DB}.json`);
+    async function fetchAllData() {
+      const res = await fetch(`${DB}.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error(`Firebase HTTP ${res.status}`);
+      }
       const raw = await res.json();
       dbData = {
         users: raw?.users || {},
@@ -160,18 +165,49 @@
         absences: raw?.absences || {},
         requests: raw?.requests || {}
       };
-      if (currentUser) renderDashboard();
+      if (currentUser && dbData.users[currentUser.username]) {
+        currentUser = dbData.users[currentUser.username];
+        renderDashboard();
+      }
+      return dbData;
     }
 
     async function login() {
-      await loadDB();
       const u = document.getElementById("loginUser").value.trim();
       const p = document.getElementById("loginPass").value.trim();
       const err = document.getElementById("loginErr");
-      const found = dbData.users[u];
 
-      if (!found || found.password !== p || found.role !== selectedRole) {
-        err.textContent = "یوزەر، پاسۆرد، یان جۆری هەژمار هەڵەیە.";
+      if (!u || !p) {
+        err.textContent = "تکایە یوزەرنەیم و پاسۆرد بنووسە.";
+        return;
+      }
+
+      err.style.color = "#94a3b8";
+      err.textContent = "خەریکە زانیارییەکان دەپشکنێت...";
+
+      try {
+        await fetchAllData();
+      } catch (e) {
+        err.style.color = "#f87171";
+        err.textContent = `کێشە لە پەیوەندی بە داتابەیسەوە هەیە (${e.message}). Rules بپشکنە.`;
+        return;
+      }
+
+      const found = dbData.users[u];
+      err.style.color = "#f87171";
+
+      if (!found) {
+        err.textContent = `هیچ هەژمارێک بە یوزەری "${u}" تۆمار نەکراوە.`;
+        return;
+      }
+
+      if (String(found.password) !== p) {
+        err.textContent = "پاسۆردەکە هەڵەیە.";
+        return;
+      }
+
+      if (found.role !== selectedRole) {
+        err.textContent = `ئەم هەژمارە وەک "${found.role === "student" ? "قوتابی" : "مامۆستا"}" تۆمار کراوە، تکایە دوگمەی دروست هەڵبژێرە.`;
         return;
       }
 
@@ -187,6 +223,7 @@
       document.getElementById("appScreen").style.display = "none";
       document.getElementById("loginScreen").style.display = "block";
       document.getElementById("loginPass").value = "";
+      document.getElementById("loginErr").textContent = "";
     }
 
     function renderDashboard() {
@@ -220,7 +257,7 @@
 
         const myReqs = Object.values(dbData.requests).filter(r => r.studentUsername === currentUser.username);
         document.getElementById("myRequestsList").innerHTML = myReqs.length
-          ? myReqs.reverse().map(r => `
+          ? myReqs.slice().reverse().map(r => `
               <div class="card-item">
                 <div><strong>بۆ:</strong> ${r.targetTeacher} | <strong>دۆخ:</strong> <span style="color:var(--warn)">${r.status || "چاوەڕوان"}</span></div>
                 <div style="margin-top:4px;">${r.text}</div>
@@ -259,7 +296,7 @@
         return;
       }
 
-      await fetch(`${DB}/grades.json`, {
+      const res = await fetch(`${DB}/grades.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -271,11 +308,16 @@
         })
       });
 
-      msg.style.color = "#4ade80";
-      msg.textContent = "نمرەی قوتابی بە سەرکەوتوویی نێردرا.";
-      document.getElementById("tGradeSubject").value = "";
-      document.getElementById("tGradeScore").value = "";
-      loadDB();
+      if (res.ok) {
+        msg.style.color = "#4ade80";
+        msg.textContent = "نمرەی قوتابی بە سەرکەوتوویی نێردرا.";
+        document.getElementById("tGradeSubject").value = "";
+        document.getElementById("tGradeScore").value = "";
+        await fetchAllData();
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = `هەڵە لە ناردنی نمرە (${res.status}).`;
+      }
     }
 
     async function sendAbsenceFromTeacher() {
@@ -291,7 +333,7 @@
         return;
       }
 
-      await fetch(`${DB}/absences.json`, {
+      const res = await fetch(`${DB}/absences.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -304,11 +346,16 @@
         })
       });
 
-      msg.style.color = "#4ade80";
-      msg.textContent = "غیابات بە سەرکەوتوویی نێردرا.";
-      document.getElementById("tAbsSubject").value = "";
-      document.getElementById("tAbsNote").value = "";
-      loadDB();
+      if (res.ok) {
+        msg.style.color = "#4ade80";
+        msg.textContent = "غیابات بە سەرکەوتوویی نێردرا.";
+        document.getElementById("tAbsSubject").value = "";
+        document.getElementById("tAbsNote").value = "";
+        await fetchAllData();
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = `هەڵە لە ناردنی غیابات (${res.status}).`;
+      }
     }
 
     async function sendRequest() {
@@ -322,7 +369,7 @@
         return;
       }
 
-      await fetch(`${DB}/requests.json`, {
+      const res = await fetch(`${DB}/requests.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -334,16 +381,21 @@
         })
       });
 
-      msg.style.color = "#4ade80";
-      msg.textContent = "داواکارییەکەت نێردرا.";
-      document.getElementById("reqText").value = "";
-      loadDB();
+      if (res.ok) {
+        msg.style.color = "#4ade80";
+        msg.textContent = "داواکارییەکەت نێردرا.";
+        document.getElementById("reqText").value = "";
+        await fetchAllData();
+      } else {
+        msg.style.color = "#f87171";
+        msg.textContent = `هەڵە لە ناردنی داواکاری (${res.status}).`;
+      }
     }
 
-    const es = new EventSource(`${DB}.json`);
-    es.addEventListener("put", loadDB);
-    es.addEventListener("patch", loadDB);
-    loadDB();
+    fetchAllData().catch(() => {});
+    setInterval(() => {
+      if (currentUser) fetchAllData().catch(() => {});
+    }, 5000);
   </script>
 </body>
 </html>
