@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>پۆرتاڵی مامۆستا و قوتابی</title>
+    <title>سیستەمی پەیمانگەی سۆرانی ناحکومی - پۆرتاڵی مامۆستا و قوتابی</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
@@ -23,6 +23,48 @@
             margin: 0;
             padding: 20px;
         }
+
+        /* هێدەری سیستەم لەگەڵ لۆگۆ */
+        .system-header {
+            max-width: 700px;
+            margin: 0 auto 20px;
+            background: var(--card);
+            border-radius: 14px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+        }
+        .system-header .brand-logo {
+            width: 58px;
+            height: 58px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .system-header .brand-text { min-width: 0; flex: 1; }
+        .system-header .brand-text h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 18px;
+            line-height: 1.3;
+        }
+        .system-header .brand-text .subtitle {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+        .system-header .brand-text .creator {
+            margin: 2px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            font-style: italic;
+        }
+
         .container {
             max-width: 700px;
             margin: 20px auto;
@@ -32,12 +74,8 @@
             box-shadow: 0 4px 20px rgba(0,0,0,0.06);
         }
         h1, h2 { text-align: center; color: var(--primary); margin-top: 0; }
-        
-        .role-selector {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+
+        .role-selector { display: flex; gap: 15px; margin-bottom: 20px; }
         .role-box {
             flex: 1;
             padding: 15px;
@@ -48,10 +86,7 @@
             transition: 0.2s;
         }
         .role-box i { font-size: 28px; color: var(--muted); margin-bottom: 8px; display: block; }
-        .role-box.selected {
-            border-color: var(--primary);
-            background: #eff6ff;
-        }
+        .role-box.selected { border-color: var(--primary); background: #eff6ff; }
         .role-box.selected i { color: var(--primary); }
 
         .form-group { margin-bottom: 15px; }
@@ -166,15 +201,33 @@
             align-items: center;
             justify-content: center;
         }
+
+        @media (max-width: 600px) {
+            .system-header .brand-text h1 { font-size: 15px; }
+            .system-header .brand-logo { width: 48px; height: 48px; }
+        }
     </style>
 </head>
 <body>
+
+<!-- هێدەری سیستەم لەگەڵ لۆگۆ -->
+<header class="system-header">
+    <img src="https://raw.githubusercontent.com/farzadkhdr/qwtabi_mamosta/main/IMG_3214.jpeg"
+         alt="لۆگۆی پەیمانگەی سۆرانی"
+         class="brand-logo"
+         onerror="this.style.display='none'">
+    <div class="brand-text">
+        <h1>سیستەمی پەیمانگەی سۆرانی ناحکومی</h1>
+        <p class="subtitle">پۆرتاڵی مامۆستا و قوتابی</p>
+        <p class="creator">دروست کراوە لە لایەن فەرزاد</p>
+    </div>
+</header>
 
 <!-- ١. پەڕەی چوونەژوورەوە -->
 <div id="loginView" class="container">
     <h1><i class="fas fa-school"></i> چوونەژوورەوە بۆ سیستەم</h1>
     <p style="text-align:center; color: var(--muted);">تکایە جۆری هەژمارەکەت هەڵبژێرە</p>
-    
+
     <div class="role-selector">
         <div class="role-box selected" id="roleStudent" onclick="selectRole('student')">
             <i class="fas fa-user-graduate"></i>
@@ -213,7 +266,6 @@
         <button class="tab-btn" onclick="switchTab('st-request', this)">ناردنی داواکاری</button>
     </div>
 
-    <!-- نمرەکان -->
     <div id="st-grades" class="panel-content active">
         <table>
             <thead>
@@ -223,7 +275,6 @@
         </table>
     </div>
 
-    <!-- غیابات -->
     <div id="st-absences" class="panel-content">
         <table>
             <thead>
@@ -233,7 +284,6 @@
         </table>
     </div>
 
-    <!-- ناردنی داواکاری بۆ مدیر -->
     <div id="st-request" class="panel-content">
         <div class="form-group">
             <label>داواکارییەکەت بۆ بەڕێوەبەر بنووسە:</label>
@@ -260,7 +310,6 @@
         <button class="tab-btn" onclick="switchTab('tc-request', this)">ناردنی داواکاری بۆ مدیر</button>
     </div>
 
-    <!-- ناردنی غیابات -->
     <div id="tc-absence" class="panel-content active">
         <div class="form-group">
             <label>قوتابی هەڵبژێرە:</label>
@@ -277,7 +326,6 @@
         <button onclick="sendAbsence()">تۆمارکردن و ناردنی غیابات</button>
     </div>
 
-    <!-- ناردنی داواکاری بۆ مدیر -->
     <div id="tc-request" class="panel-content">
         <div class="form-group">
             <label>داواکارییەکەت بۆ بەڕێوەبەر بنووسە:</label>
@@ -325,7 +373,6 @@
         btn.classList.add('active');
     }
 
-    // چوونەژوورەوە
     function login() {
         const user = document.getElementById('loginUser').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
@@ -361,12 +408,10 @@
         });
     }
 
-    // بارکردنی داتاکانی قوتابی
     function loadStudentDashboard() {
         document.getElementById('studentDashboard').classList.remove('hidden');
         document.getElementById('studentWelcome').innerText = "بەخێربێیت، " + currentUser.fullName;
 
-        // نمرەکان لەگەڵ وێنە
         db.ref('grades/' + currentUser.username).on('value', (snap) => {
             const tbody = document.getElementById('gradesTableBody');
             tbody.innerHTML = '';
@@ -374,8 +419,10 @@
                 tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--muted);">هێشتا نمرە تۆمار نەکراوە</td></tr>';
                 return;
             }
+            window.gradeImages = {};
             snap.forEach(child => {
                 const g = child.val();
+                if (g.image) window.gradeImages[child.key] = g.image;
                 const imgCell = g.image
                     ? `<button class="img-btn" onclick="openImage('${child.key}')">
                          <i class="fas fa-image"></i> بینینی وێنە
@@ -389,15 +436,8 @@
                         <td>${imgCell}</td>
                     </tr>`;
             });
-            // پاشەکەوتکردنی وێنەکان بۆ دەستگەیشتن لە مۆداڵ
-            window.gradeImages = {};
-            snap.forEach(child => {
-                const g = child.val();
-                if (g.image) window.gradeImages[child.key] = g.image;
-            });
         });
 
-        // غیابات
         db.ref('absences/' + currentUser.username).on('value', (snap) => {
             const tbody = document.getElementById('absencesTableBody');
             tbody.innerHTML = '';
@@ -412,7 +452,6 @@
         });
     }
 
-    // کردنەوەی وێنە لە مۆداڵ
     function openImage(key) {
         const img = window.gradeImages && window.gradeImages[key];
         if (!img) {
@@ -429,7 +468,6 @@
         document.getElementById('modalImage').src = '';
     }
 
-    // بارکردنی داشبۆردی مامۆستا
     function loadTeacherDashboard() {
         document.getElementById('teacherDashboard').classList.remove('hidden');
         document.getElementById('teacherWelcome').innerText = "بەخێربێیت مامۆستا " + currentUser.fullName;
@@ -446,7 +484,6 @@
         });
     }
 
-    // ناردنی غیابات
     function sendAbsence() {
         const studentUsername = document.getElementById('teacherStudentSelect').value;
         const subject = document.getElementById('absenceSubject').value.trim();
@@ -469,9 +506,8 @@
         });
     }
 
-    // ناردنی داواکاری
     function sendRequest() {
-        const msg = currentUser.role === 'student' 
+        const msg = currentUser.role === 'student'
             ? document.getElementById('studentReqText').value.trim()
             : document.getElementById('teacherReqText').value.trim();
 
