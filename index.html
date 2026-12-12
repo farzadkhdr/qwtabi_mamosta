@@ -1,438 +1,149 @@
 <!DOCTYPE html>
-<html lang="ckb" dir="rtl">
+<html lang="ku" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سیستەمی قوتابی و مامۆستا - پەیمانگە</title>
-  <style>
-    :root {
-      --bg: #060a12;
-      --panel: #0f172a;
-      --card: #172238;
-      --border: #253654;
-      --accent: #34d399;
-      --sky: #38bdf8;
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    .login-wrap {
-      max-width: 420px; margin: 50px auto; background: var(--panel);
-      border: 1px solid var(--border); border-radius: 16px; padding: 24px;
-    }
-    h2, h3 { margin-top: 0; color: var(--accent); }
-    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-    .role-btn {
-      padding: 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); cursor: pointer; font-weight: 700;
-    }
-    .role-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    input, select, textarea, button {
-      width: 100%; padding: 11px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--bg); color: var(--text);
-      font-size: 14px; margin-bottom: 10px;
-    }
-    button.primary { background: var(--accent); color: #052e16; border: none; font-weight: 700; cursor: pointer; }
-    button.sky { background: var(--sky); color: #041525; border: none; font-weight: 700; cursor: pointer; }
-    button.logout { width: auto; margin: 0; background: #334155; color: #fff; border: none; cursor: pointer; padding: 8px 14px; }
-    .app { display: none; max-width: 1000px; margin: 20px auto; padding: 0 18px 40px; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--panel); border: 1px solid var(--border); padding: 14px 20px; border-radius: 14px; margin-bottom: 18px;
-    }
-    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    .card-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-    .student-card-img { max-width: 280px; width: 100%; border-radius: 12px; border: 2px solid var(--accent); margin-top: 8px; }
-    .err { color: var(--danger); font-size: 14px; min-height: 20px; word-break: break-word; }
-    .ok { color: #4ade80; font-size: 14px; min-height: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ئەپی قوتابی — Dark</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#1e293b;
+    --card-2:#273449;
+    --border:#334155;
+    --text:#e2e8f0;
+    --muted:#94a3b8;
+    --accent:#6366f1;
+    --accent-2:#818cf8;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:Tahoma, sans-serif;
+    background:radial-gradient(1000px 500px at 50% -10%, #1e293b 0%, var(--bg) 70%);
+    color:var(--text);
+    min-height:100vh; margin:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .card{
+    background:linear-gradient(160deg,var(--card),#0f172a);
+    border:1px solid var(--border);
+    border-radius:20px; padding:32px 26px;
+    box-shadow:0 20px 50px rgba(0,0,0,.55);
+    width:340px; text-align:center;
+  }
+  .card.dash{display:none; width:360px}
+  h2,h3{color:#fff; margin:0 0 16px}
+  input{
+    width:100%; padding:12px 14px; margin:8px 0;
+    border-radius:12px; border:1px solid var(--border);
+    background:var(--card-2); color:var(--text);
+    font-family:inherit; outline:none;
+  }
+  input:focus{border-color:var(--accent-2)}
+  button{
+    width:100%; padding:12px; margin-top:10px;
+    border-radius:12px; border:none; cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff; font-weight:bold; font-family:inherit;
+    transition:.2s;
+  }
+  button:hover{filter:brightness(1.15)}
+  .icons{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
+  .icon-card{
+    background:var(--card-2); border:1px solid var(--border);
+    border-radius:14px; padding:16px; cursor:pointer;
+    transition:.25s;
+  }
+  .icon-card:hover{border-color:var(--accent); transform:translateY(-3px)}
+  .icon-card .emoji{font-size:32px; display:block; margin-bottom:6px}
+  .icon-card span{font-size:13px; color:var(--muted)}
+  .content{display:none; margin-top:18px; text-align:right}
+  table{width:100%; border-collapse:collapse; margin-top:10px; border-radius:10px; overflow:hidden}
+  th{background:#0b1220; color:var(--muted); font-weight:normal}
+  td,th{border-bottom:1px solid var(--border); padding:10px; text-align:center; font-size:14px}
+  .msg{color:var(--muted); font-size:14px}
+</style>
 </head>
 <body>
-  <!-- شاشەی چوونەژوورەوە -->
-  <div id="loginScreen" class="login-wrap">
-    <h2>چوونەژوورەوە بۆ پۆرتاڵ</h2>
-    <p style="color:var(--muted); font-size:13px;">جۆری هەژمار هەڵبژێرە و یوزەر و پاسۆرد بنووسە:</p>
 
-    <div class="role-switch">
-      <button type="button" id="btnStudent" class="role-btn active" onclick="pickRole('student')">قوتابی</button>
-      <button type="button" id="btnTeacher" class="role-btn" onclick="pickRole('teacher')">مامۆستا</button>
-    </div>
+<div class="card" id="loginBox">
+  <h2>🎓 چوونەژوورەوەی قوتابی</h2>
+  <input id="user" placeholder="ویسەر">
+  <input id="pass" type="password" placeholder="پاسوورد">
+  <button onclick="login()">چوونەژوورەوە</button>
+</div>
 
-    <input type="text" id="loginUser" placeholder="یوزەرنەیم (بۆ نموونە: 011)" />
-    <input type="password" id="loginPass" placeholder="پاسۆرد" />
-    <button type="button" class="primary" onclick="login()">چوونەژوورەوە</button>
-    <div id="loginErr" class="err"></div>
+<div class="card dash" id="dash">
+  <h3 id="welcome"></h3>
+  <div class="icons">
+    <div class="icon-card" onclick="showContent('grades')"><span class="emoji">📥</span><span>وەرگرتنی نمرە</span></div>
+    <div class="icon-card" onclick="showContent('att')"><span class="emoji">📅</span><span>بینینی غیابات</span></div>
+    <div class="icon-card" onclick="showContent('req')"><span class="emoji">✉️</span><span>ناردنی داواکاری</span></div>
   </div>
-
-  <!-- ناوەوەی سیستەم -->
-  <div id="appScreen" class="app">
-    <div class="topbar">
-      <div>
-        <strong id="welcomeTitle" style="color:var(--accent); font-size:17px;"></strong>
-        <div id="welcomeSub" style="color:var(--muted); font-size:13px;"></div>
-      </div>
-      <button type="button" class="logout" onclick="logout()">چوونەدەرەوە</button>
-    </div>
-
-    <!-- بەشی قوتابی -->
-    <div id="studentView" style="display:none;">
-      <div class="box">
-        <h3>کارتی قوتابی</h3>
-        <div id="studentCardBox"><p style="color:var(--muted);">هیچ کارتێک بۆ یوزەرەکەت نەنێردراوە.</p></div>
-      </div>
-
-      <div class="grid-2">
-        <div class="box">
-          <h3>نمرەکانم</h3>
-          <div id="myGradesList"></div>
-        </div>
-        <div class="box">
-          <h3>غیاباتەکانم</h3>
-          <div id="myAbsencesList"></div>
-        </div>
-      </div>
-
-      <div class="box">
-        <h3>ناردنی داواکاری بۆ مامۆستا</h3>
-        <select id="reqTeacherSelect">
-          <option value="گشت مامۆستاکان">گشت مامۆستاکان</option>
-        </select>
-        <textarea id="reqText" rows="3" placeholder="داواکارییەکەت لێرە بنووسە..."></textarea>
-        <button type="button" class="primary" onclick="sendRequest()">ناردنی داواکاری</button>
-        <div id="reqMsg" class="ok"></div>
-
-        <h4 style="margin-top:16px;">داواکارییەکانی پێشووم:</h4>
-        <div id="myRequestsList"></div>
-      </div>
-    </div>
-
-    <!-- بەشی مامۆستا -->
-    <div id="teacherView" style="display:none;">
-      <div class="box">
-        <h3>گەڕان بەدوای یوزەری قوتابی و ناردنی نمرە</h3>
-        <input type="text" id="tSearchStudent" list="tStudentList" oninput="previewStudent()" placeholder="یوزەری قوتابی بنووسە بۆ گەڕان..." />
-        <datalist id="tStudentList"></datalist>
-        <div id="tStudentPreview" style="margin-bottom:10px; color:var(--sky); font-size:14px;"></div>
-
-        <div class="grid-2">
-          <input type="text" id="tGradeSubject" placeholder="ناوی وانە" />
-          <input type="number" id="tGradeScore" placeholder="نمرە (دەرجە)" step="0.5" />
-        </div>
-        <button type="button" class="primary" onclick="sendGradeFromTeacher()">ناردنی نمرەی قوتابی</button>
-        <div id="tGradeMsg" class="ok"></div>
-      </div>
-
-      <div class="box">
-        <h3>ناردنی غیابات بۆ قوتابی</h3>
-        <div class="grid-2">
-          <input type="text" id="tAbsStudent" list="tStudentList" placeholder="یوزەری قوتابی" />
-          <input type="text" id="tAbsSubject" placeholder="وانە" />
-          <input type="date" id="tAbsDate" />
-          <input type="text" id="tAbsNote" placeholder="تێبینی" />
-        </div>
-        <button type="button" class="sky" onclick="sendAbsenceFromTeacher()">ناردنی غیابات</button>
-        <div id="tAbsMsg" class="ok"></div>
-      </div>
-    </div>
+  <div class="content" id="grades"></div>
+  <div class="content" id="att"></div>
+  <div class="content" id="req">
+    <input id="reqText" placeholder="داواکاریت بنووسە">
+    <button onclick="sendRequest()">ناردن بۆ مامۆستا</button>
   </div>
+</div>
 
-  <script>
-    const DB = "https://paymanga-48648-default-rtdb.firebaseio.com";
-    let selectedRole = "student";
-    let currentUser = null;
-    let dbData = { users: {}, grades: {}, absences: {}, requests: {} };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getDatabase, ref, get, push }
+  from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
 
-    function pickRole(role) {
-      selectedRole = role;
-      document.getElementById("btnStudent").classList.toggle("active", role === "student");
-      document.getElementById("btnTeacher").classList.toggle("active", role === "teacher");
-      document.getElementById("loginErr").textContent = "";
+const app = initializeApp({ databaseURL:"https://paymanga-48648-default-rtdb.firebaseio.com" });
+const db = getDatabase(app);
+let currentStudentId = null;
+
+window.login = async () => {
+  const u = document.getElementById('user').value.trim();
+  const p = document.getElementById('pass').value.trim();
+  const snap = await get(ref(db, 'students'));
+  const data = snap.val() || {};
+  for (const [id, s] of Object.entries(data)) {
+    if (s.username === u && s.password === p) {
+      currentStudentId = id;
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('dash').style.display = 'block';
+      document.getElementById('welcome').innerText = 'بەخێربێی ' + s.name;
+      return;
     }
+  }
+  alert('ویسەر یان پاسوورد هەڵەیە');
+};
 
-    function xhrGetJson(url) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("GET", url, true);
-        xhr.timeout = 15000;
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              resolve(JSON.parse(xhr.responseText));
-            } catch (e) {
-              reject(new Error("JSON parse error"));
-            }
-          } else {
-            reject(new Error(`HTTP ${xhr.status}`));
-          }
-        };
-        xhr.onerror = () => reject(new Error("XHR Network Error"));
-        xhr.ontimeout = () => reject(new Error("XHR Timeout"));
-        xhr.send();
-      });
-    }
+window.showContent = async (type) => {
+  document.querySelectorAll('.content').forEach(c=>c.style.display='none');
+  const box = document.getElementById(type);
+  box.style.display = 'block';
+  if (type === 'grades') {
+    const snap = await get(ref(db, `students/${currentStudentId}/grades`));
+    const g = snap.val() || {};
+    let html = '<table><tr><th>بابەت</th><th>نمرە</th></tr>';
+    for (const [k,v] of Object.entries(g)) html += `<tr><td>${k}</td><td>${v}</td></tr>`;
+    html += '</table>';
+    box.innerHTML = html;
+  }
+  if (type === 'att') {
+    const snap = await get(ref(db, `students/${currentStudentId}/attendance`));
+    const a = snap.val() || {};
+    let html = '<table><tr><th>ڕێکەوت</th><th>دۆخ</th></tr>';
+    for (const [k,v] of Object.entries(a)) html += `<tr><td>${k}</td><td>${v}</td></tr>`;
+    html += '</table>';
+    box.innerHTML = html;
+  }
+};
 
-    async function readPath(path) {
-      const url = `${DB}/${path}.json?t=${Date.now()}`;
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } catch (_) {
-        return await xhrGetJson(url);
-      }
-    }
-
-    async function fetchAllData() {
-      const [users, grades, absences, requests] = await Promise.all([
-        readPath("users").catch(() => ({})),
-        readPath("grades").catch(() => ({})),
-        readPath("absences").catch(() => ({})),
-        readPath("requests").catch(() => ({}))
-      ]);
-
-      dbData = {
-        users: users || {},
-        grades: grades || {},
-        absences: absences || {},
-        requests: requests || {}
-      };
-
-      if (currentUser && dbData.users[currentUser.username]) {
-        currentUser = dbData.users[currentUser.username];
-        renderDashboard();
-      }
-      return dbData;
-    }
-
-    async function login() {
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value.trim();
-      const err = document.getElementById("loginErr");
-
-      if (!u || !p) {
-        err.style.color = "#f87171";
-        err.textContent = "تکایە یوزەرنەیم و پاسۆرد بنووسە.";
-        return;
-      }
-
-      err.style.color = "#94a3b8";
-      err.textContent = "خەریکە زانیارییەکان دەپشکنێت...";
-
-      try {
-        await fetchAllData();
-      } catch (e) {
-        err.style.color = "#f87171";
-        err.textContent = `کێشە لە پەیوەندی بە داتابەیسەوە هەیە (${e.message}).`;
-        return;
-      }
-
-      const found = dbData.users[u];
-      err.style.color = "#f87171";
-
-      if (!found) {
-        err.textContent = `هیچ هەژمارێک بە یوزەری "${u}" تۆمار نەکراوە.`;
-        return;
-      }
-
-      if (String(found.password) !== p) {
-        err.textContent = "پاسۆردەکە هەڵەیە.";
-        return;
-      }
-
-      if (found.role !== selectedRole) {
-        err.style.color = "#fbbf24";
-        err.textContent = `ئەم هەژمارە وەک "${found.role === "student" ? "قوتابی" : "مامۆستا"}" تۆمار کراوە، تکایە دوگمەی دروست هەڵبژێرە.`;
-        return;
-      }
-
-      err.textContent = "";
-      currentUser = found;
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("appScreen").style.display = "block";
-      renderDashboard();
-    }
-
-    function logout() {
-      currentUser = null;
-      document.getElementById("appScreen").style.display = "none";
-      document.getElementById("loginScreen").style.display = "block";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("loginErr").textContent = "";
-    }
-
-    function renderDashboard() {
-      if (!currentUser) return;
-      document.getElementById("welcomeTitle").textContent = `بەخێربێیت، ${currentUser.name}`;
-      document.getElementById("welcomeSub").textContent = `یوزەر: ${currentUser.username} | جۆر: ${currentUser.role === "student" ? "قوتابی" : "مامۆستا"}`;
-
-      if (currentUser.role === "student") {
-        document.getElementById("studentView").style.display = "block";
-        document.getElementById("teacherView").style.display = "none";
-
-        const cardBox = document.getElementById("studentCardBox");
-        cardBox.innerHTML = currentUser.cardImage
-          ? `<img src="${currentUser.cardImage}" class="student-card-img" alt="کارتی قوتابی" />`
-          : `<p style="color:var(--muted);">هیچ کارتێک بۆ یوزەرەکەت نەنێردراوە.</p>`;
-
-        const myGrades = Object.values(dbData.grades).filter(g => g.studentUsername === currentUser.username);
-        document.getElementById("myGradesList").innerHTML = myGrades.length
-          ? myGrades.map(g => `<div class="card-item"><strong>${g.subject}</strong> — نمرە: <strong style="color:var(--accent)">${g.score}</strong></div>`).join("")
-          : `<p style="color:var(--muted);">هیچ نمرەیەک تۆمار نەکراوە.</p>`;
-
-        const myAbs = Object.values(dbData.absences).filter(a => a.studentUsername === currentUser.username);
-        document.getElementById("myAbsencesList").innerHTML = myAbs.length
-          ? myAbs.map(a => `<div class="card-item"><strong>${a.subject}</strong> — بەروار: ${a.date} (${a.note || "بێ تێبینی"})</div>`).join("")
-          : `<p style="color:var(--muted);">هیچ غیاباتێک نییە.</p>`;
-
-        const teachers = Object.values(dbData.users).filter(u => u.role === "teacher");
-        document.getElementById("reqTeacherSelect").innerHTML =
-          `<option value="گشت مامۆستاکان">گشت مامۆستاکان</option>` +
-          teachers.map(t => `<option value="${t.username}">${t.name} (${t.username})</option>`).join("");
-
-        const myReqs = Object.values(dbData.requests).filter(r => r.studentUsername === currentUser.username);
-        document.getElementById("myRequestsList").innerHTML = myReqs.length
-          ? myReqs.slice().reverse().map(r => `
-              <div class="card-item">
-                <div><strong>بۆ:</strong> ${r.targetTeacher} | <strong>دۆخ:</strong> <span style="color:var(--warn)">${r.status || "چاوەڕوان"}</span></div>
-                <div style="margin-top:4px;">${r.text}</div>
-                ${r.adminReply ? `<div style="margin-top:6px; color:var(--accent);">وەڵام: ${r.adminReply}</div>` : ""}
-              </div>
-            `).join("")
-          : `<p style="color:var(--muted);">هیچ داواکارییەکت نەناردووە.</p>`;
-      } else {
-        document.getElementById("studentView").style.display = "none";
-        document.getElementById("teacherView").style.display = "block";
-
-        const students = Object.values(dbData.users).filter(u => u.role === "student");
-        document.getElementById("tStudentList").innerHTML =
-          students.map(s => `<option value="${s.username}">${s.name}</option>`).join("");
-      }
-    }
-
-    function previewStudent() {
-      const uname = document.getElementById("tSearchStudent").value.trim();
-      const prev = document.getElementById("tStudentPreview");
-      const s = dbData.users[uname];
-      prev.textContent = s && s.role === "student"
-        ? `قوتابی دۆزرایەوە: ${s.name} (${s.stage || "بێ قۆناغ"})`
-        : (uname ? "ئەم یوزەرە لە لیستی قوتابیان نەدۆزرایەوە." : "");
-    }
-
-    async function sendGradeFromTeacher() {
-      const studentUsername = document.getElementById("tSearchStudent").value.trim();
-      const subject = document.getElementById("tGradeSubject").value.trim();
-      const score = document.getElementById("tGradeScore").value.trim();
-      const msg = document.getElementById("tGradeMsg");
-
-      if (!studentUsername || !subject || score === "") {
-        msg.style.color = "#f87171";
-        msg.textContent = "یوزەری قوتابی، وانە و نمرە بنووسە.";
-        return;
-      }
-
-      const res = await fetch(`${DB}/grades.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentUsername,
-          teacherUsername: currentUser.username,
-          subject,
-          score: Number(score),
-          createdAt: Date.now()
-        })
-      });
-
-      if (res.ok) {
-        msg.style.color = "#4ade80";
-        msg.textContent = "نمرەی قوتابی بە سەرکەوتوویی نێردرا.";
-        document.getElementById("tGradeSubject").value = "";
-        document.getElementById("tGradeScore").value = "";
-        await fetchAllData();
-      } else {
-        msg.style.color = "#f87171";
-        msg.textContent = `هەڵە لە ناردنی نمرە (${res.status}).`;
-      }
-    }
-
-    async function sendAbsenceFromTeacher() {
-      const studentUsername = document.getElementById("tAbsStudent").value.trim();
-      const subject = document.getElementById("tAbsSubject").value.trim();
-      const date = document.getElementById("tAbsDate").value || new Date().toISOString().slice(0, 10);
-      const note = document.getElementById("tAbsNote").value.trim();
-      const msg = document.getElementById("tAbsMsg");
-
-      if (!studentUsername || !subject) {
-        msg.style.color = "#f87171";
-        msg.textContent = "یوزەری قوتابی و وانە بنووسە.";
-        return;
-      }
-
-      const res = await fetch(`${DB}/absences.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentUsername,
-          teacherUsername: currentUser.username,
-          subject,
-          date,
-          note,
-          createdAt: Date.now()
-        })
-      });
-
-      if (res.ok) {
-        msg.style.color = "#4ade80";
-        msg.textContent = "غیابات بە سەرکەوتوویی نێردرا.";
-        document.getElementById("tAbsSubject").value = "";
-        document.getElementById("tAbsNote").value = "";
-        await fetchAllData();
-      } else {
-        msg.style.color = "#f87171";
-        msg.textContent = `هەڵە لە ناردنی غیابات (${res.status}).`;
-      }
-    }
-
-    async function sendRequest() {
-      const targetTeacher = document.getElementById("reqTeacherSelect").value;
-      const text = document.getElementById("reqText").value.trim();
-      const msg = document.getElementById("reqMsg");
-
-      if (!text) {
-        msg.style.color = "#f87171";
-        msg.textContent = "دەقی داواکاری بنووسە.";
-        return;
-      }
-
-      const res = await fetch(`${DB}/requests.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          studentUsername: currentUser.username,
-          targetTeacher,
-          text,
-          status: "چاوەڕوان",
-          createdAt: Date.now()
-        })
-      });
-
-      if (res.ok) {
-        msg.style.color = "#4ade80";
-        msg.textContent = "داواکارییەکەت نێردرا.";
-        document.getElementById("reqText").value = "";
-        await fetchAllData();
-      } else {
-        msg.style.color = "#f87171";
-        msg.textContent = `هەڵە لە ناردنی داواکاری (${res.status}).`;
-      }
-    }
-
-    setInterval(() => {
-      if (currentUser) fetchAllData().catch(() => {});
-    }, 5000);
-  </script>
+window.sendRequest = async () => {
+  const text = document.getElementById('reqText').value.trim();
+  if (!text) return;
+  await push(ref(db, 'requests'), {
+    studentId: currentStudentId, text, date: Date.now(), status:'new'
+  });
+  alert('داواکاری نێردرا ✅');
+};
+</script>
 </body>
 </html>
