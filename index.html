@@ -89,7 +89,7 @@
         .role-box.selected { border-color: var(--primary); background: #eff6ff; }
         .role-box.selected i { color: var(--primary); }
 
-        .form-group { margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; position: relative; }
         label { display: block; margin-bottom: 6px; font-weight: 600; }
         input, select, textarea {
             width: 100%;
@@ -159,6 +159,43 @@
         }
         .img-btn:hover { background: #059669; }
         .no-img { color: var(--muted); font-size: 13px; }
+
+        /* گەڕان و پێشنیار */
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            left: 0;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            margin-top: 4px;
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .suggestions.show { display: block; }
+        .suggestion-item {
+            padding: 10px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover, .suggestion-item.highlight { background: #eff6ff; }
+        .suggestion-item .name { font-weight: 600; font-size: 14px; }
+        .suggestion-item .uname { color: var(--muted); font-size: 12px; }
+        .suggestions .empty {
+            padding: 12px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+        }
 
         /* مۆداڵی وێنە */
         .modal {
@@ -310,10 +347,13 @@
         <button class="tab-btn" onclick="switchTab('tc-request', this)">ناردنی داواکاری بۆ مدیر</button>
     </div>
 
+    <!-- ناردنی غیابات (لەگەڵ گەڕان) -->
     <div id="tc-absence" class="panel-content active">
         <div class="form-group">
-            <label>قوتابی هەڵبژێرە:</label>
-            <select id="teacherStudentSelect"></select>
+            <label>گەڕان بەدوای قوتابی (ناو یان یوزەرنەیم):</label>
+            <input type="text" id="studentSearch" placeholder="یوزەرنەیم یان ناوی قوتابی بنووسە..." autocomplete="off"
+                   oninput="searchStudents(this.value)" onfocus="onStudentSearchFocus()">
+            <div id="studentSuggestions" class="suggestions"></div>
         </div>
         <div class="form-group">
             <label>ناوی وانە:</label>
@@ -358,6 +398,9 @@
 
     let selectedRole = 'student';
     let currentUser = null;
+    let studentsList = [];
+    let studentsLoaded = false;
+    let selectedStudentUsername = '';
 
     function selectRole(role) {
         selectedRole = role;
@@ -471,38 +514,143 @@
     function loadTeacherDashboard() {
         document.getElementById('teacherDashboard').classList.remove('hidden');
         document.getElementById('teacherWelcome').innerText = "بەخێربێیت مامۆستا " + currentUser.fullName;
+        loadStudents();
+    }
 
-        db.ref('users').on('value', (snap) => {
-            const select = document.getElementById('teacherStudentSelect');
-            select.innerHTML = '<option value="">-- قوتابییەک هەڵبژێرە --</option>';
+    // بارکردنی لیستی قوتابیان بۆ گەڕان
+    function loadStudents() {
+        return db.ref('users').once('value').then((snap) => {
+            studentsList = [];
             snap.forEach(child => {
                 const u = child.val();
-                if (u.role === 'student') {
-                    select.innerHTML += `<option value="${u.username}">${u.fullName} (${u.username})</option>`;
+                if (u && u.role === 'student' && u.username) {
+                    studentsList.push(u);
                 }
             });
+            studentsLoaded = true;
+        }).catch((err) => {
+            console.error('Load students error:', err);
         });
     }
 
-    function sendAbsence() {
-        const studentUsername = document.getElementById('teacherStudentSelect').value;
-        const subject = document.getElementById('absenceSubject').value.trim();
-        const note = document.getElementById('absenceNote').value.trim();
+    // ئەگەر لیستەکە بارنەکرابێت، دووبارە بار بکەرەوە
+    db.ref('users').on('value', (snap) => {
+        studentsList = [];
+        snap.forEach(child => {
+            const u = child.val();
+            if (u && u.role === 'student' && u.username) {
+                studentsList.push(u);
+            }
+        });
+        studentsLoaded = true;
+    });
 
-        if (!studentUsername || !subject) {
-            alert("تکایە قوتابی و ناوی وانەکە بنووسە!");
+    function onStudentSearchFocus() {
+        if (!studentsLoaded || studentsList.length === 0) {
+            loadStudents().then(() => searchStudents(document.getElementById('studentSearch').value));
+        } else {
+            searchStudents(document.getElementById('studentSearch').value);
+        }
+    }
+
+    // گەڕان بەدوای قوتابی
+    function searchStudents(query) {
+        const box = document.getElementById('studentSuggestions');
+        const q = (query || '').trim().toLowerCase();
+
+        if (!studentsLoaded) {
+            box.innerHTML = '<div class="empty">چاوەڕوان بە... لیستەکە بار دەکرێت</div>';
+            box.classList.add('show');
+            loadStudents().then(() => searchStudents(query));
             return;
         }
 
-        db.ref('absences/' + studentUsername).push({
-            subject: subject,
-            note: note,
-            teacher: currentUser.fullName,
-            date: new Date().toLocaleDateString('ku-IQ')
-        }).then(() => {
+        if (!q) {
+            box.innerHTML = '<div class="empty">دەستپێبکە بە نووسینی ناوی قوتابی...</div>';
+            box.classList.add('show');
+            return;
+        }
+
+        const matches = studentsList.filter(u =>
+            (u.username && u.username.toLowerCase().includes(q)) ||
+            (u.fullName && u.fullName.toLowerCase().includes(q))
+        ).slice(0, 8);
+
+        if (matches.length === 0) {
+            box.innerHTML = '<div class="empty">هیچ قوتابییەک نەدۆزرایەوە</div>';
+            box.classList.add('show');
+            return;
+        }
+
+        box.innerHTML = matches.map(u => {
+            const safeName = (u.fullName || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            return `
+                <div class="suggestion-item" onclick="selectStudent('${u.username}', '${safeName}')">
+                    <div>
+                        <div class="name">${u.fullName || u.username}</div>
+                        <div class="uname">@${u.username}</div>
+                    </div>
+                    <i class="fas fa-user-graduate" style="color: var(--primary);"></i>
+                </div>
+            `;
+        }).join('');
+        box.classList.add('show');
+    }
+
+    // هەڵبژاردنی قوتابی
+    function selectStudent(username, fullName) {
+        selectedStudentUsername = username;
+        const input = document.getElementById('studentSearch');
+        input.value = `${fullName} (@${username})`;
+        document.getElementById('studentSuggestions').classList.remove('show');
+        alert(`قوتابی هەڵبژێردرا: ${fullName}`);
+    }
+
+    // داخستنی لیستی پێشنیار لە دەرەوە
+    document.addEventListener('click', (e) => {
+        const box = document.getElementById('studentSuggestions');
+        const input = document.getElementById('studentSearch');
+        if (box && input && !box.contains(e.target) && e.target !== input) {
+            box.classList.remove('show');
+        }
+    });
+
+    // ناردنی غیابات
+    function sendAbsence() {
+        const subject = document.getElementById('absenceSubject').value.trim();
+        const note = document.getElementById('absenceNote').value.trim();
+
+        if (!selectedStudentUsername) {
+            alert("تکایە سەرەتا قوتابییەک لە لیستی پێشنیار هەڵبژێرە!");
+            return;
+        }
+        if (!subject) {
+            alert("تکایە ناوی وانەکە بنووسە!");
+            return;
+        }
+
+        // پشکنینی وردی کە قوتابییەکە هێشتا هەیە
+        db.ref('users/' + selectedStudentUsername).once('value').then((snap) => {
+            if (!snap.exists()) {
+                alert('ئەم قوتابییە لە سیستەم نەماوە! تکایە دووبارە هەڵبژێرە.');
+                selectedStudentUsername = '';
+                document.getElementById('studentSearch').value = '';
+                return;
+            }
+
+            return db.ref('absences/' + selectedStudentUsername).push({
+                subject: subject,
+                note: note,
+                teacher: currentUser.fullName,
+                date: new Date().toLocaleDateString('ku-IQ')
+            });
+        }).then((res) => {
+            if (res === undefined) return;
             alert("غیاباتەکە بە سەرکەوتوویی بۆ قوتابی تۆمارکرا!");
             document.getElementById('absenceSubject').value = '';
             document.getElementById('absenceNote').value = '';
+        }).catch((err) => {
+            alert("هەڵە: " + err.message);
         });
     }
 
