@@ -24,7 +24,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 650px;
+            max-width: 700px;
             margin: 20px auto;
             background: var(--card);
             padding: 30px;
@@ -33,7 +33,6 @@
         }
         h1, h2 { text-align: center; color: var(--primary); margin-top: 0; }
         
-        /* Role Selector */
         .role-selector {
             display: flex;
             gap: 15px;
@@ -79,7 +78,6 @@
         .logout-btn { background: var(--danger); margin-top: 20px; }
         .logout-btn:hover { background: #dc2626; }
 
-        /* Tabs */
         .tabs {
             display: flex;
             gap: 10px;
@@ -92,13 +90,14 @@
             color: var(--text);
             padding: 10px;
             font-size: 14px;
+            width: auto;
+            flex: 1;
         }
         .tab-btn.active { background: var(--primary); color: white; }
 
         .panel-content { display: none; }
         .panel-content.active { display: block; }
 
-        /* Tables & Cards */
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
         th { background: #f8fafc; color: var(--primary); }
@@ -106,6 +105,66 @@
         .user-header {
             display: flex; justify-content: space-between; align-items: center;
             background: #eff6ff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px;
+        }
+
+        /* دوگمەی بینینی وێنە */
+        .img-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            width: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .img-btn:hover { background: #059669; }
+        .no-img { color: var(--muted); font-size: 13px; }
+
+        /* مۆداڵی وێنە */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.show { display: flex; }
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+        }
+        .modal-content img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 8px;
+            display: block;
+        }
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--danger);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
     </style>
 </head>
@@ -158,7 +217,7 @@
     <div id="st-grades" class="panel-content active">
         <table>
             <thead>
-                <tr><th>وانە</th><th>نمرە</th><th>بەروار</th></tr>
+                <tr><th>وانە</th><th>نمرە</th><th>بەروار</th><th>وێنەی کارت</th></tr>
             </thead>
             <tbody id="gradesTableBody"></tbody>
         </table>
@@ -230,6 +289,14 @@
     <button class="logout-btn" onclick="logout()">چوونەدەرەوە</button>
 </div>
 
+<!-- مۆداڵی پیشاندانی وێنە -->
+<div id="imageModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <img id="modalImage" src="" alt="وێنەی کارت">
+    </div>
+</div>
+
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
@@ -299,13 +366,34 @@
         document.getElementById('studentDashboard').classList.remove('hidden');
         document.getElementById('studentWelcome').innerText = "بەخێربێیت، " + currentUser.fullName;
 
-        // نمرەکان
+        // نمرەکان لەگەڵ وێنە
         db.ref('grades/' + currentUser.username).on('value', (snap) => {
             const tbody = document.getElementById('gradesTableBody');
             tbody.innerHTML = '';
+            if (!snap.exists()) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color: var(--muted);">هێشتا نمرە تۆمار نەکراوە</td></tr>';
+                return;
+            }
             snap.forEach(child => {
                 const g = child.val();
-                tbody.innerHTML += `<tr><td>${g.subject}</td><td><strong>${g.score}</strong></td><td>${g.date}</td></tr>`;
+                const imgCell = g.image
+                    ? `<button class="img-btn" onclick="openImage('${child.key}')">
+                         <i class="fas fa-image"></i> بینینی وێنە
+                       </button>`
+                    : `<span class="no-img">بێ وێنە</span>`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${g.subject}</td>
+                        <td><strong>${g.score}</strong></td>
+                        <td>${g.date}</td>
+                        <td>${imgCell}</td>
+                    </tr>`;
+            });
+            // پاشەکەوتکردنی وێنەکان بۆ دەستگەیشتن لە مۆداڵ
+            window.gradeImages = {};
+            snap.forEach(child => {
+                const g = child.val();
+                if (g.image) window.gradeImages[child.key] = g.image;
             });
         });
 
@@ -313,6 +401,10 @@
         db.ref('absences/' + currentUser.username).on('value', (snap) => {
             const tbody = document.getElementById('absencesTableBody');
             tbody.innerHTML = '';
+            if (!snap.exists()) {
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color: var(--muted);">هیچ غیاباتێک تۆمار نەکراوە</td></tr>';
+                return;
+            }
             snap.forEach(child => {
                 const a = child.val();
                 tbody.innerHTML += `<tr><td>${a.subject}</td><td>${a.note || '-'}</td><td>${a.date}</td></tr>`;
@@ -320,12 +412,28 @@
         });
     }
 
+    // کردنەوەی وێنە لە مۆداڵ
+    function openImage(key) {
+        const img = window.gradeImages && window.gradeImages[key];
+        if (!img) {
+            alert('وێنە نەدۆزرایەوە');
+            return;
+        }
+        document.getElementById('modalImage').src = img;
+        document.getElementById('imageModal').classList.add('show');
+    }
+
+    function closeModal(e) {
+        if (e && e.target !== e.currentTarget && e.target.classList.contains('modal-content')) return;
+        document.getElementById('imageModal').classList.remove('show');
+        document.getElementById('modalImage').src = '';
+    }
+
     // بارکردنی داشبۆردی مامۆستا
     function loadTeacherDashboard() {
         document.getElementById('teacherDashboard').classList.remove('hidden');
         document.getElementById('teacherWelcome').innerText = "بەخێربێیت مامۆستا " + currentUser.fullName;
 
-        // هێنانی لیستی قوتابیان
         db.ref('users').on('value', (snap) => {
             const select = document.getElementById('teacherStudentSelect');
             select.innerHTML = '<option value="">-- قوتابییەک هەڵبژێرە --</option>';
@@ -338,7 +446,7 @@
         });
     }
 
-    // ناردنی غیابات لەلایەن مامۆستاوە
+    // ناردنی غیابات
     function sendAbsence() {
         const studentUsername = document.getElementById('teacherStudentSelect').value;
         const subject = document.getElementById('absenceSubject').value.trim();
@@ -361,7 +469,7 @@
         });
     }
 
-    // ناردنی داواکاری بۆ بەڕێوەبەر (لەلایەن مامۆستا یان قوتابی)
+    // ناردنی داواکاری
     function sendRequest() {
         const msg = currentUser.role === 'student' 
             ? document.getElementById('studentReqText').value.trim()
