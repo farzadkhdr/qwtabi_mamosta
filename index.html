@@ -1,149 +1,393 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ئەپی قوتابی — Dark</title>
-<style>
-  :root{
-    --bg:#0b1020;
-    --card:#1e293b;
-    --card-2:#273449;
-    --border:#334155;
-    --text:#e2e8f0;
-    --muted:#94a3b8;
-    --accent:#6366f1;
-    --accent-2:#818cf8;
-  }
-  *{box-sizing:border-box}
-  body{
-    font-family:Tahoma, sans-serif;
-    background:radial-gradient(1000px 500px at 50% -10%, #1e293b 0%, var(--bg) 70%);
-    color:var(--text);
-    min-height:100vh; margin:0;
-    display:flex; align-items:center; justify-content:center;
-    padding:20px;
-  }
-  .card{
-    background:linear-gradient(160deg,var(--card),#0f172a);
-    border:1px solid var(--border);
-    border-radius:20px; padding:32px 26px;
-    box-shadow:0 20px 50px rgba(0,0,0,.55);
-    width:340px; text-align:center;
-  }
-  .card.dash{display:none; width:360px}
-  h2,h3{color:#fff; margin:0 0 16px}
-  input{
-    width:100%; padding:12px 14px; margin:8px 0;
-    border-radius:12px; border:1px solid var(--border);
-    background:var(--card-2); color:var(--text);
-    font-family:inherit; outline:none;
-  }
-  input:focus{border-color:var(--accent-2)}
-  button{
-    width:100%; padding:12px; margin-top:10px;
-    border-radius:12px; border:none; cursor:pointer;
-    background:linear-gradient(135deg,var(--accent),var(--accent-2));
-    color:#fff; font-weight:bold; font-family:inherit;
-    transition:.2s;
-  }
-  button:hover{filter:brightness(1.15)}
-  .icons{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px}
-  .icon-card{
-    background:var(--card-2); border:1px solid var(--border);
-    border-radius:14px; padding:16px; cursor:pointer;
-    transition:.25s;
-  }
-  .icon-card:hover{border-color:var(--accent); transform:translateY(-3px)}
-  .icon-card .emoji{font-size:32px; display:block; margin-bottom:6px}
-  .icon-card span{font-size:13px; color:var(--muted)}
-  .content{display:none; margin-top:18px; text-align:right}
-  table{width:100%; border-collapse:collapse; margin-top:10px; border-radius:10px; overflow:hidden}
-  th{background:#0b1220; color:var(--muted); font-weight:normal}
-  td,th{border-bottom:1px solid var(--border); padding:10px; text-align:center; font-size:14px}
-  .msg{color:var(--muted); font-size:14px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پۆرتاڵی مامۆستا و قوتابی</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        h1, h2 { text-align: center; color: var(--primary); margin-top: 0; }
+        
+        /* Role Selector */
+        .role-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .role-box {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .role-box i { font-size: 28px; color: var(--muted); margin-bottom: 8px; display: block; }
+        .role-box.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        .role-box.selected i { color: var(--primary); }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: var(--primary-dark); }
+        .logout-btn { background: var(--danger); margin-top: 20px; }
+        .logout-btn:hover { background: #dc2626; }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            background: #e2e8f0;
+            color: var(--text);
+            padding: 10px;
+            font-size: 14px;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        .panel-content { display: none; }
+        .panel-content.active { display: block; }
+
+        /* Tables & Cards */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: right; }
+        th { background: #f8fafc; color: var(--primary); }
+        .hidden { display: none; }
+        .user-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #eff6ff; padding: 12px 18px; border-radius: 10px; margin-bottom: 20px;
+        }
+    </style>
 </head>
 <body>
 
-<div class="card" id="loginBox">
-  <h2>🎓 چوونەژوورەوەی قوتابی</h2>
-  <input id="user" placeholder="ویسەر">
-  <input id="pass" type="password" placeholder="پاسوورد">
-  <button onclick="login()">چوونەژوورەوە</button>
+<!-- ١. پەڕەی چوونەژوورەوە -->
+<div id="loginView" class="container">
+    <h1><i class="fas fa-school"></i> چوونەژوورەوە بۆ سیستەم</h1>
+    <p style="text-align:center; color: var(--muted);">تکایە جۆری هەژمارەکەت هەڵبژێرە</p>
+    
+    <div class="role-selector">
+        <div class="role-box selected" id="roleStudent" onclick="selectRole('student')">
+            <i class="fas fa-user-graduate"></i>
+            <strong>قوتابی</strong>
+        </div>
+        <div class="role-box" id="roleTeacher" onclick="selectRole('teacher')">
+            <i class="fas fa-chalkboard-teacher"></i>
+            <strong>مامۆستا</strong>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>یوزەرنەیم (Username):</label>
+        <input type="text" id="loginUser" placeholder="یوزەرنەیم بنووسە">
+    </div>
+    <div class="form-group">
+        <label>پاسۆرد (Password):</label>
+        <input type="password" id="loginPass" placeholder="پاسۆرد بنووسە">
+    </div>
+    <button onclick="login()">چوونەژوورەوە</button>
 </div>
 
-<div class="card dash" id="dash">
-  <h3 id="welcome"></h3>
-  <div class="icons">
-    <div class="icon-card" onclick="showContent('grades')"><span class="emoji">📥</span><span>وەرگرتنی نمرە</span></div>
-    <div class="icon-card" onclick="showContent('att')"><span class="emoji">📅</span><span>بینینی غیابات</span></div>
-    <div class="icon-card" onclick="showContent('req')"><span class="emoji">✉️</span><span>ناردنی داواکاری</span></div>
-  </div>
-  <div class="content" id="grades"></div>
-  <div class="content" id="att"></div>
-  <div class="content" id="req">
-    <input id="reqText" placeholder="داواکاریت بنووسە">
-    <button onclick="sendRequest()">ناردن بۆ مامۆستا</button>
-  </div>
+<!-- ٢. داشبۆردی قوتابی -->
+<div id="studentDashboard" class="container hidden">
+    <div class="user-header">
+        <div>
+            <strong id="studentWelcome">بەخێربێیت</strong>
+            <div style="font-size: 13px; color: var(--muted);">هەژماری قوتابی</div>
+        </div>
+        <i class="fas fa-user-graduate fa-2x" style="color: var(--primary);"></i>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('st-grades', this)">بینینی نمرەکان</button>
+        <button class="tab-btn" onclick="switchTab('st-absences', this)">بینینی غیابات</button>
+        <button class="tab-btn" onclick="switchTab('st-request', this)">ناردنی داواکاری</button>
+    </div>
+
+    <!-- نمرەکان -->
+    <div id="st-grades" class="panel-content active">
+        <table>
+            <thead>
+                <tr><th>وانە</th><th>نمرە</th><th>بەروار</th></tr>
+            </thead>
+            <tbody id="gradesTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- غیابات -->
+    <div id="st-absences" class="panel-content">
+        <table>
+            <thead>
+                <tr><th>وانە</th><th>تێبینی</th><th>بەروار</th></tr>
+            </thead>
+            <tbody id="absencesTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- ناردنی داواکاری بۆ مدیر -->
+    <div id="st-request" class="panel-content">
+        <div class="form-group">
+            <label>داواکارییەکەت بۆ بەڕێوەبەر بنووسە:</label>
+            <textarea id="studentReqText" rows="4" placeholder="ناوەڕۆکی داواکاری..."></textarea>
+        </div>
+        <button onclick="sendRequest()">ناردنی داواکاری بۆ بەڕێوەبەر</button>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">چوونەدەرەوە</button>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getDatabase, ref, get, push }
-  from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+<!-- ٣. داشبۆردی مامۆستا -->
+<div id="teacherDashboard" class="container hidden">
+    <div class="user-header">
+        <div>
+            <strong id="teacherWelcome">بەخێربێیت</strong>
+            <div style="font-size: 13px; color: var(--muted);">هەژماری مامۆستا</div>
+        </div>
+        <i class="fas fa-chalkboard-teacher fa-2x" style="color: var(--primary);"></i>
+    </div>
 
-const app = initializeApp({ databaseURL:"https://paymanga-48648-default-rtdb.firebaseio.com" });
-const db = getDatabase(app);
-let currentStudentId = null;
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tc-absence', this)">ناردنی غیابات بۆ قوتابی</button>
+        <button class="tab-btn" onclick="switchTab('tc-request', this)">ناردنی داواکاری بۆ مدیر</button>
+    </div>
 
-window.login = async () => {
-  const u = document.getElementById('user').value.trim();
-  const p = document.getElementById('pass').value.trim();
-  const snap = await get(ref(db, 'students'));
-  const data = snap.val() || {};
-  for (const [id, s] of Object.entries(data)) {
-    if (s.username === u && s.password === p) {
-      currentStudentId = id;
-      document.getElementById('loginBox').style.display = 'none';
-      document.getElementById('dash').style.display = 'block';
-      document.getElementById('welcome').innerText = 'بەخێربێی ' + s.name;
-      return;
+    <!-- ناردنی غیابات -->
+    <div id="tc-absence" class="panel-content active">
+        <div class="form-group">
+            <label>قوتابی هەڵبژێرە:</label>
+            <select id="teacherStudentSelect"></select>
+        </div>
+        <div class="form-group">
+            <label>ناوی وانە:</label>
+            <input type="text" id="absenceSubject" placeholder="نموونە: کیمیا">
+        </div>
+        <div class="form-group">
+            <label>تێبینی (ئارەزوومەندانە):</label>
+            <input type="text" id="absenceNote" placeholder="نموونە: نەهاتووە بۆ وانەی یەکەم">
+        </div>
+        <button onclick="sendAbsence()">تۆمارکردن و ناردنی غیابات</button>
+    </div>
+
+    <!-- ناردنی داواکاری بۆ مدیر -->
+    <div id="tc-request" class="panel-content">
+        <div class="form-group">
+            <label>داواکارییەکەت بۆ بەڕێوەبەر بنووسە:</label>
+            <textarea id="teacherReqText" rows="4" placeholder="ناوەڕۆکی داواکاری..."></textarea>
+        </div>
+        <button onclick="sendRequest()">ناردنی داواکاری بۆ بەڕێوەبەر</button>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">چوونەدەرەوە</button>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        databaseURL: "https://paymanga-48648-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    let selectedRole = 'student';
+    let currentUser = null;
+
+    function selectRole(role) {
+        selectedRole = role;
+        document.getElementById('roleStudent').classList.toggle('selected', role === 'student');
+        document.getElementById('roleTeacher').classList.toggle('selected', role === 'teacher');
     }
-  }
-  alert('ویسەر یان پاسوورد هەڵەیە');
-};
 
-window.showContent = async (type) => {
-  document.querySelectorAll('.content').forEach(c=>c.style.display='none');
-  const box = document.getElementById(type);
-  box.style.display = 'block';
-  if (type === 'grades') {
-    const snap = await get(ref(db, `students/${currentStudentId}/grades`));
-    const g = snap.val() || {};
-    let html = '<table><tr><th>بابەت</th><th>نمرە</th></tr>';
-    for (const [k,v] of Object.entries(g)) html += `<tr><td>${k}</td><td>${v}</td></tr>`;
-    html += '</table>';
-    box.innerHTML = html;
-  }
-  if (type === 'att') {
-    const snap = await get(ref(db, `students/${currentStudentId}/attendance`));
-    const a = snap.val() || {};
-    let html = '<table><tr><th>ڕێکەوت</th><th>دۆخ</th></tr>';
-    for (const [k,v] of Object.entries(a)) html += `<tr><td>${k}</td><td>${v}</td></tr>`;
-    html += '</table>';
-    box.innerHTML = html;
-  }
-};
+    function switchTab(tabId, btn) {
+        const parent = btn.closest('.container');
+        parent.querySelectorAll('.panel-content').forEach(p => p.classList.remove('active'));
+        parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
 
-window.sendRequest = async () => {
-  const text = document.getElementById('reqText').value.trim();
-  if (!text) return;
-  await push(ref(db, 'requests'), {
-    studentId: currentStudentId, text, date: Date.now(), status:'new'
-  });
-  alert('داواکاری نێردرا ✅');
-};
+    // چوونەژوورەوە
+    function login() {
+        const user = document.getElementById('loginUser').value.trim();
+        const pass = document.getElementById('loginPass').value.trim();
+
+        if (!user || !pass) {
+            alert("تکایە یوزەرنەیم و پاسۆرد بنووسە!");
+            return;
+        }
+
+        db.ref('users/' + user).once('value').then((snapshot) => {
+            if (!snapshot.exists()) {
+                alert("ئەم یوزەرنەیمە بوونی نییە!");
+                return;
+            }
+            const data = snapshot.val();
+            if (data.password !== pass) {
+                alert("پاسۆردەکە هەڵەیە!");
+                return;
+            }
+            if (data.role !== selectedRole) {
+                alert("جۆری هەژمارەکەت هەڵە هەڵبژاردووە (مامۆستا / قوتابی)!");
+                return;
+            }
+
+            currentUser = data;
+            document.getElementById('loginView').classList.add('hidden');
+
+            if (data.role === 'student') {
+                loadStudentDashboard();
+            } else {
+                loadTeacherDashboard();
+            }
+        });
+    }
+
+    // بارکردنی داتاکانی قوتابی
+    function loadStudentDashboard() {
+        document.getElementById('studentDashboard').classList.remove('hidden');
+        document.getElementById('studentWelcome').innerText = "بەخێربێیت، " + currentUser.fullName;
+
+        // نمرەکان
+        db.ref('grades/' + currentUser.username).on('value', (snap) => {
+            const tbody = document.getElementById('gradesTableBody');
+            tbody.innerHTML = '';
+            snap.forEach(child => {
+                const g = child.val();
+                tbody.innerHTML += `<tr><td>${g.subject}</td><td><strong>${g.score}</strong></td><td>${g.date}</td></tr>`;
+            });
+        });
+
+        // غیابات
+        db.ref('absences/' + currentUser.username).on('value', (snap) => {
+            const tbody = document.getElementById('absencesTableBody');
+            tbody.innerHTML = '';
+            snap.forEach(child => {
+                const a = child.val();
+                tbody.innerHTML += `<tr><td>${a.subject}</td><td>${a.note || '-'}</td><td>${a.date}</td></tr>`;
+            });
+        });
+    }
+
+    // بارکردنی داشبۆردی مامۆستا
+    function loadTeacherDashboard() {
+        document.getElementById('teacherDashboard').classList.remove('hidden');
+        document.getElementById('teacherWelcome').innerText = "بەخێربێیت مامۆستا " + currentUser.fullName;
+
+        // هێنانی لیستی قوتابیان
+        db.ref('users').on('value', (snap) => {
+            const select = document.getElementById('teacherStudentSelect');
+            select.innerHTML = '<option value="">-- قوتابییەک هەڵبژێرە --</option>';
+            snap.forEach(child => {
+                const u = child.val();
+                if (u.role === 'student') {
+                    select.innerHTML += `<option value="${u.username}">${u.fullName} (${u.username})</option>`;
+                }
+            });
+        });
+    }
+
+    // ناردنی غیابات لەلایەن مامۆستاوە
+    function sendAbsence() {
+        const studentUsername = document.getElementById('teacherStudentSelect').value;
+        const subject = document.getElementById('absenceSubject').value.trim();
+        const note = document.getElementById('absenceNote').value.trim();
+
+        if (!studentUsername || !subject) {
+            alert("تکایە قوتابی و ناوی وانەکە بنووسە!");
+            return;
+        }
+
+        db.ref('absences/' + studentUsername).push({
+            subject: subject,
+            note: note,
+            teacher: currentUser.fullName,
+            date: new Date().toLocaleDateString('ku-IQ')
+        }).then(() => {
+            alert("غیاباتەکە بە سەرکەوتوویی بۆ قوتابی تۆمارکرا!");
+            document.getElementById('absenceSubject').value = '';
+            document.getElementById('absenceNote').value = '';
+        });
+    }
+
+    // ناردنی داواکاری بۆ بەڕێوەبەر (لەلایەن مامۆستا یان قوتابی)
+    function sendRequest() {
+        const msg = currentUser.role === 'student' 
+            ? document.getElementById('studentReqText').value.trim()
+            : document.getElementById('teacherReqText').value.trim();
+
+        if (!msg) {
+            alert("تکایە ناوەڕۆکی داواکارییەکە بنووسە!");
+            return;
+        }
+
+        db.ref('requests').push({
+            senderName: currentUser.fullName,
+            senderUsername: currentUser.username,
+            role: currentUser.role,
+            message: msg,
+            timestamp: new Date().toLocaleString('ku-IQ')
+        }).then(() => {
+            alert("داواکارییەکەت بە سەرکەوتوویی نێردرا بۆ بەڕێوەبەر!");
+            if (currentUser.role === 'student') document.getElementById('studentReqText').value = '';
+            else document.getElementById('teacherReqText').value = '';
+        });
+    }
+
+    function logout() {
+        location.reload();
+    }
 </script>
 </body>
 </html>
